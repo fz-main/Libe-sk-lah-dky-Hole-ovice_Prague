@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Libeřské Lahůdky Holešovice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #fdf8f0;
+  --warm: #f5ead6;
+  --gold: #c9943a;
+  --gold2: #e8b96a;
+  --dark: #1a1208;
+  --mid: #3d2b0e;
+  --text: #2c1f06;
+  --accent: #8b3a0f;
+  --green: #4a6741;
+  --light-green: #7a9a76;
+  --white: #fffdf8;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);overflow-x:hidden}
+
+/* ===== LOADER ===== */
+#loader{position:fixed;inset:0;z-index:9999;background:var(--dark);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px}
+.loader-logo{font-family:'Playfair Display',serif;font-size:clamp(2rem,6vw,5rem);color:var(--gold);letter-spacing:0.08em;opacity:0;animation:fadeUp 0.8s 0.3s forwards}
+.loader-sub{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold2);font-size:clamp(1rem,2.5vw,1.6rem);letter-spacing:0.2em;opacity:0;animation:fadeUp 0.8s 0.7s forwards}
+.loader-bar{width:200px;height:2px;background:rgba(201,148,58,0.2);border-radius:2px;overflow:hidden;margin-top:16px;opacity:0;animation:fadeUp 0.5s 1s forwards}
+.loader-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));animation:fill 1.5s 1.1s ease forwards}
+#loader.hide{animation:loaderOut 0.8s 2.8s forwards}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fill{to{width:100%}}
+@keyframes loaderOut{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.05);pointer-events:none;visibility:hidden}}
+
+/* ===== NAV ===== */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:16px 5vw;display:flex;align-items:center;justify-content:space-between;transition:all 0.4s;backdrop-filter:blur(0px)}
+nav.scrolled{background:rgba(253,248,240,0.92);backdrop-filter:blur(20px);box-shadow:0 2px 40px rgba(26,18,8,0.08);padding:10px 5vw}
+.nav-logo{font-family:'Playfair Display',serif;font-weight:700;font-size:1.3rem;color:var(--white);letter-spacing:0.05em;text-decoration:none;transition:color 0.3s}
+nav.scrolled .nav-logo{color:var(--dark)}
+.nav-links{display:flex;gap:28px;align-items:center;list-style:none}
+.nav-links a{color:rgba(255,255,255,0.9);text-decoration:none;font-size:0.85rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;transition:color 0.3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--gold);transition:width 0.3s}
+.nav-links a:hover::after{width:100%}
+nav.scrolled .nav-links a{color:var(--mid)}
+.nav-links a:hover{color:var(--gold)}
+.lang-switcher{display:flex;gap:6px;align-items:center}
+.lang-btn{background:none;border:1px solid rgba(255,255,255,0.4);color:rgba(255,255,255,0.8);font-size:0.72rem;padding:4px 8px;border-radius:3px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;letter-spacing:0.08em;transition:all 0.2s}
+.lang-btn.active{background:var(--gold);border-color:var(--gold);color:white}
+.lang-btn:hover{border-color:var(--gold);color:var(--gold)}
+nav.scrolled .lang-btn{border-color:rgba(61,43,14,0.3);color:var(--mid)}
+nav.scrolled .lang-btn.active{background:var(--gold);border-color:var(--gold);color:white}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px}
+.hamburger span{display:block;width:24px;height:2px;background:white;transition:all 0.3s;border-radius:2px}
+nav.scrolled .hamburger span{background:var(--dark)}
+
+/* ===== HERO ===== */
+#hero{height:100vh;min-height:600px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#1a0e03 0%,#2d1a06 30%,#1a1208 60%,#0d0905 100%)}
+.hero-particles{position:absolute;inset:0;overflow:hidden}
+.particle{position:absolute;border-radius:50%;opacity:0;animation:float linear infinite}
+.hero-pattern{position:absolute;inset:0;background-image:radial-gradient(circle at 20% 50%, rgba(201,148,58,0.08) 0%, transparent 50%),radial-gradient(circle at 80% 20%, rgba(139,58,15,0.06) 0%, transparent 40%),radial-gradient(circle at 60% 80%, rgba(201,148,58,0.05) 0%, transparent 40%)}
+.hero-grain{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");opacity:0.4}
+.hero-line{position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0.3}
+.hero-content{position:relative;z-index:2;text-align:center;padding:0 5vw;max-width:900px}
+.hero-eyebrow{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold2);font-size:clamp(0.9rem,2vw,1.2rem);letter-spacing:0.3em;text-transform:uppercase;margin-bottom:20px;opacity:0;animation:heroIn 1s 3s forwards}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(2.8rem,8vw,7rem);font-weight:900;line-height:1.05;color:var(--white);margin-bottom:24px;opacity:0;animation:heroIn 1s 3.2s forwards}
+.hero-title em{font-style:italic;color:var(--gold);display:block}
+.hero-desc{font-size:clamp(0.95rem,2vw,1.15rem);color:rgba(255,255,255,0.65);max-width:520px;margin:0 auto 40px;line-height:1.8;opacity:0;animation:heroIn 1s 3.5s forwards;font-weight:300}
+.hero-cta{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;opacity:0;animation:heroIn 1s 3.8s forwards}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold2));color:white;text-decoration:none;padding:14px 36px;border-radius:2px;font-weight:600;font-size:0.85rem;letter-spacing:0.12em;text-transform:uppercase;transition:all 0.3s;box-shadow:0 8px 32px rgba(201,148,58,0.3)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(201,148,58,0.4)}
+.btn-secondary{border:1px solid rgba(255,255,255,0.4);color:white;text-decoration:none;padding:14px 36px;border-radius:2px;font-weight:500;font-size:0.85rem;letter-spacing:0.12em;text-transform:uppercase;transition:all 0.3s}
+.btn-secondary:hover{border-color:var(--gold);color:var(--gold)}
+.scroll-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:heroIn 1s 4.2s forwards}
+.scroll-hint span{font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.4)}
+.scroll-line{width:1px;height:48px;background:linear-gradient(180deg,rgba(201,148,58,0.8),transparent);animation:scrollPulse 2s infinite}
+
+@keyframes heroIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%{opacity:0;transform:translateY(100vh) scale(0)}10%{opacity:1}90%{opacity:0.3}100%{opacity:0;transform:translateY(-100px) scale(1.5)}}
+@keyframes scrollPulse{0%,100%{opacity:0.6;transform:scaleY(1)}50%{opacity:1;transform:scaleY(1.2)}}
+
+/* ===== SECTIONS COMMON ===== */
+section{padding:clamp(60px,10vw,120px) 5vw}
+.section-label{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold);font-size:0.9rem;letter-spacing:0.3em;text-transform:uppercase;margin-bottom:12px;display:block}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.8rem);font-weight:700;line-height:1.15;color:var(--dark);margin-bottom:20px}
+.section-body{font-size:1.05rem;color:var(--mid);line-height:1.85;font-weight:300;max-width:540px}
+
+/* ===== REVEAL ANIMATIONS ===== */
+.reveal{opacity:0;transform:translateY(40px);transition:all 0.9s cubic-bezier(0.16,1,0.3,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-50px);transition:all 0.9s cubic-bezier(0.16,1,0.3,1)}
+.reveal-left.visible{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(50px);transition:all 0.9s cubic-bezier(0.16,1,0.3,1)}
+.reveal-right.visible{opacity:1;transform:translateX(0)}
+
+/* ===== ABOUT / INTRO ===== */
+#about{background:var(--white);position:relative;overflow:hidden}
+.about-deco{position:absolute;right:-100px;top:-100px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(201,148,58,0.06),transparent 70%)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;max-width:1200px;margin:0 auto}
+.about-visual{position:relative}
+.about-img-wrap{position:relative;border-radius:4px;overflow:hidden;aspect-ratio:4/5;background:linear-gradient(135deg,var(--warm),var(--cream))}
+.about-img-inner{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+.food-icon{font-size:5rem;filter:drop-shadow(0 8px 16px rgba(0,0,0,0.1));animation:gentle 3s ease-in-out infinite}
+@keyframes gentle{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.about-badge{position:absolute;bottom:-24px;right:-24px;width:120px;height:120px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;flex-direction:column;color:white;text-align:center;box-shadow:0 16px 40px rgba(201,148,58,0.4)}
+.about-badge strong{font-size:1.8rem;font-family:'Playfair Display',serif;font-weight:900;line-height:1}
+.about-badge span{font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;opacity:0.9;font-weight:500}
+.about-stats{display:flex;gap:32px;margin-top:40px;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column}
+.stat strong{font-family:'Playfair Display',serif;font-size:2rem;color:var(--gold);font-weight:900}
+.stat span{font-size:0.8rem;color:var(--mid);text-transform:uppercase;letter-spacing:0.1em;margin-top:2px}
+
+/* ===== ADVANTAGES ===== */
+#advantages{background:var(--dark);position:relative;overflow:hidden}
+.adv-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(201,148,58,0.06) 0%,transparent 60%),radial-gradient(ellipse at 70% 20%,rgba(139,58,15,0.04) 0%,transparent 50%)}
+.adv-header{text-align:center;margin-bottom:64px}
+.adv-header .section-title{color:var(--white)}
+.adv-header .section-body{color:rgba(255,255,255,0.55);margin:0 auto}
+.adv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;max-width:1200px;margin:0 auto}
+.adv-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:6px;padding:36px 32px;position:relative;overflow:hidden;transition:all 0.4s;cursor:default}
+.adv-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,148,58,0.08),transparent);opacity:0;transition:opacity 0.4s}
+.adv-card:hover{border-color:rgba(201,148,58,0.3);transform:translateY(-6px);box-shadow:0 24px 60px rgba(0,0,0,0.3)}
+.adv-card:hover::before{opacity:1}
+.adv-icon{font-size:2.4rem;margin-bottom:20px;display:block}
+.adv-card h3{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--white);margin-bottom:12px;font-weight:600}
+.adv-card p{font-size:0.9rem;color:rgba(255,255,255,0.5);line-height:1.8;font-weight:300}
+.adv-num{position:absolute;top:24px;right:28px;font-family:'Playfair Display',serif;font-size:3rem;color:rgba(201,148,58,0.08);font-weight:900;line-height:1}
+
+/* ===== SERVICES ===== */
+#services{background:var(--cream);position:relative}
+.services-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start;max-width:1200px;margin:0 auto}
+.services-list{display:flex;flex-direction:column;gap:4px;margin-top:40px}
+.service-item{padding:24px 28px;border-left:2px solid transparent;cursor:pointer;transition:all 0.3s;border-radius:0 6px 6px 0}
+.service-item.active,.service-item:hover{border-left-color:var(--gold);background:var(--white);box-shadow:4px 0 20px rgba(0,0,0,0.04)}
+.service-item h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--dark);margin-bottom:4px;font-weight:600}
+.service-item p{font-size:0.85rem;color:var(--mid);font-weight:300}
+.service-visual{position:sticky;top:100px}
+.service-display{background:var(--white);border-radius:8px;padding:48px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.06);min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.service-display-icon{font-size:5rem}
+.service-display h2{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--dark)}
+.service-display p{color:var(--mid);font-size:0.95rem;line-height:1.8;max-width:320px;font-weight:300}
+
+/* ===== ASSORTMENT ===== */
+#assortment{background:var(--white);position:relative;overflow:hidden}
+.assort-header{text-align:center;margin-bottom:64px;max-width:700px;margin-left:auto;margin-right:auto}
+.assort-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:28px;max-width:1300px;margin:0 auto}
+.card{background:var(--cream);border-radius:8px;overflow:hidden;position:relative;cursor:pointer;transition:all 0.4s cubic-bezier(0.16,1,0.3,1);border:1px solid rgba(201,148,58,0.1)}
+.card:hover{transform:translateY(-8px) scale(1.01);box-shadow:0 32px 64px rgba(0,0,0,0.12);border-color:rgba(201,148,58,0.3)}
+.card-media{aspect-ratio:4/3;background:linear-gradient(135deg,var(--warm),var(--cream));display:flex;align-items:center;justify-content:center;font-size:4rem;position:relative;overflow:hidden;transition:all 0.4s}
+.card:hover .card-media{transform:scale(1.04)}
+.card-media::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(201,148,58,0.12))}
+.card-tag{position:absolute;top:12px;right:12px;background:var(--gold);color:white;font-size:0.65rem;padding:4px 10px;border-radius:2px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase}
+.card-body{padding:24px}
+.card-body h3{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--dark);margin-bottom:8px;font-weight:600}
+.card-body p{font-size:0.85rem;color:var(--mid);line-height:1.7;font-weight:300}
+.card-footer{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-top:1px solid rgba(201,148,58,0.1)}
+.card-price{font-family:'Playfair Display',serif;font-size:1rem;color:var(--gold);font-weight:700}
+.card-arrow{width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;color:white;font-size:0.75rem;transition:all 0.3s;flex-shrink:0}
+.card:hover .card-arrow{transform:translateX(4px);background:var(--accent)}
+
+/* ===== MAP / CONTACT ===== */
+#contact{background:var(--dark);position:relative;overflow:hidden}
+.contact-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(201,148,58,0.05),transparent 60%)}
+.contact-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:64px;align-items:start;max-width:1200px;margin:0 auto}
+.contact-info{position:relative;z-index:1}
+.contact-info .section-title{color:var(--white);margin-bottom:32px}
+.info-items{display:flex;flex-direction:column;gap:24px}
+.info-item{display:flex;gap:16px;align-items:flex-start}
+.info-icon{width:40px;height:40px;border-radius:50%;background:rgba(201,148,58,0.15);border:1px solid rgba(201,148,58,0.2);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;margin-top:2px}
+.info-text strong{display:block;color:var(--white);font-size:0.85rem;font-weight:600;letter-spacing:0.05em;margin-bottom:4px}
+.info-text span,.info-text a{color:rgba(255,255,255,0.55);font-size:0.9rem;text-decoration:none;font-weight:300;transition:color 0.2s}
+.info-text a:hover{color:var(--gold)}
+.map-wrap{border-radius:8px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.05)}
+.map-wrap iframe{display:block;width:100%;height:420px;border:none}
+
+/* ===== FOOTER ===== */
+footer{background:#100b02;padding:40px 5vw;text-align:center;border-top:1px solid rgba(201,148,58,0.1)}
+.footer-logo{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold);margin-bottom:12px;font-weight:700}
+footer p{color:rgba(255,255,255,0.3);font-size:0.8rem;letter-spacing:0.05em}
+
+/* ===== HOURS BADGE ===== */
+.hours-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(74,103,65,0.2);border:1px solid rgba(122,154,118,0.3);border-radius:100px;padding:8px 16px;margin-bottom:32px;font-size:0.8rem;color:var(--light-green);font-weight:500}
+.hours-dot{width:8px;height:8px;border-radius:50%;background:var(--light-green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* ===== MOBILE NAV ===== */
+.mobile-menu{display:none;position:fixed;inset:0;z-index:99;background:var(--dark);padding:100px 5vw 40px;flex-direction:column;gap:8px}
+.mobile-menu.open{display:flex}
+.mobile-menu a{color:rgba(255,255,255,0.8);text-decoration:none;font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.06);transition:color 0.2s}
+.mobile-menu a:hover{color:var(--gold)}
+.mobile-lang{display:flex;gap:10px;margin-top:20px}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1024px){
+  .about-grid{grid-template-columns:1fr;gap:48px}
+  .about-badge{bottom:-16px;right:-16px;width:100px;height:100px}
+  .about-badge strong{font-size:1.5rem}
+  .services-grid{grid-template-columns:1fr;gap:40px}
+  .service-visual{position:relative;top:0}
+  .contact-grid{grid-template-columns:1fr;gap:40px}
+}
+@media(max-width:768px){
+  .nav-links,.lang-switcher{display:none}
+  .hamburger{display:flex}
+  .hero-title{font-size:clamp(2.2rem,9vw,4rem)}
+  .adv-grid{grid-template-columns:1fr}
+  .assort-grid{grid-template-columns:1fr 1fr}
+  .about-stats{gap:24px}
+}
+@media(max-width:500px){
+  .assort-grid{grid-template-columns:1fr}
+  .hero-cta{flex-direction:column;align-items:center}
+  .btn-primary,.btn-secondary{width:100%;text-align:center}
+  .map-wrap iframe{height:300px}
+}
+
+/* ===== DECORATIVE SEPARATOR ===== */
+.sep{display:flex;align-items:center;gap:16px;margin:0 auto 48px;max-width:300px}
+.sep-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.sep-line.r{background:linear-gradient(270deg,transparent,var(--gold))}
+.sep-icon{color:var(--gold);font-size:1rem}
+
+/* ===== LANGUAGE HIDDEN ===== */
+[data-lang]{display:none}
+[data-lang].active{display:initial}
+.section-body[data-lang].active{display:block}
+.adv-header .section-body[data-lang].active{display:block}
+
+/* ===== FLOATING DECO ELEMENTS ===== */
+.hex{position:absolute;width:1px;height:1px;border-radius:50%;background:var(--gold);opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">Libeřské Lahůdky</div>
+  <div class="loader-sub">Holešovice · Praha</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Libeřské Lahůdky</a>
+  <ul class="nav-links">
+    <li><a href="#about" data-i18n="nav_about">O nás</a></li>
+    <li><a href="#advantages" data-i18n="nav_adv">Výhody</a></li>
+    <li><a href="#services" data-i18n="nav_serv">Služby</a></li>
+    <li><a href="#assortment" data-i18n="nav_assort">Sortiment</a></li>
+    <li><a href="#contact" data-i18n="nav_contact">Kontakt</a></li>
+  </ul>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" onclick="toggleMenu()" data-i18n="nav_about">O nás</a>
+  <a href="#advantages" onclick="toggleMenu()" data-i18n="nav_adv">Výhody</a>
+  <a href="#services" onclick="toggleMenu()" data-i18n="nav_serv">Služby</a>
+  <a href="#assortment" onclick="toggleMenu()" data-i18n="nav_assort">Sortiment</a>
+  <a href="#contact" onclick="toggleMenu()" data-i18n="nav_contact">Kontakt</a>
+  <div class="mobile-lang">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-particles" id="particles"></div>
+  <div class="hero-pattern"></div>
+  <div class="hero-grain"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow" data-i18n="hero_eyebrow">Tradiční delikatesy od roku 1993</div>
+    <h1 class="hero-title">
+      <span>Libeřské</span>
+      <em>Lahůdky</em>
+    </h1>
+    <p class="hero-desc" data-i18n="hero_desc">Poctivé české lahůdky připravované s láskou přímo v Holešovicích. Čerstvost, kvalita a tradice v každém soustu.</p>
+    <div class="hero-cta">
+      <a href="#assortment" class="btn-primary" data-i18n="hero_btn1">Prohlédnout sortiment</a>
+      <a href="#contact" class="btn-secondary" data-i18n="hero_btn2">Kde nás najdete</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span data-i18n="scroll">Scroll</span>
+  </div>
+  <div class="hero-line"></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-deco"></div>
+  <div class="about-grid">
+    <div class="reveal-left">
+      <div class="about-visual">
+        <div class="about-img-wrap">
+          <div class="about-img-inner">
+            <div class="food-icon">🥗</div>
+            <div style="display:flex;gap:16px">
+              <span style="font-size:2rem">🥪</span>
+              <span style="font-size:2rem">🫙</span>
+              <span style="font-size:2rem">🥐</span>
+            </div>
+          </div>
+        </div>
+        <div class="about-badge">
+          <strong>30+</strong>
+          <span data-i18n="badge_years">let tradicí</span>
+        </div>
+      </div>
+    </div>
+    <div class="reveal-right">
+      <span class="section-label" data-i18n="about_label">Náš příběh</span>
+      <h2 class="section-title" data-i18n="about_title">Rodinná firma<br>s velkou láskou</h2>
+      <p class="section-body" data-i18n="about_text">Jindřiška Šindelářová začínala svůj den výrobou chlebíčků a večer vymýšlela nové recepty. Dnes firma roste pod vedením jejího syna Jiřího a jeho ženy Jitky. Více než 30 let poctivé práce, vlastní výroby a lásky k řemeslu – to jsou Libeřské Lahůdky.</p>
+      <div class="about-stats" style="margin-top:40px">
+        <div class="stat reveal" style="transition-delay:0.1s">
+          <strong>30+</strong>
+          <span data-i18n="stat1">let na trhu</span>
+        </div>
+        <div class="stat reveal" style="transition-delay:0.2s">
+          <strong>15+</strong>
+          <span data-i18n="stat2">prodejen</span>
+        </div>
+        <div class="stat reveal" style="transition-delay:0.3s">
+          <strong>100%</strong>
+          <span data-i18n="stat3">čerstvé denně</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADVANTAGES -->
+<section id="advantages">
+  <div class="adv-bg"></div>
+  <div class="adv-header reveal">
+    <span class="section-label" data-i18n="adv_label">Proč my?</span>
+    <h2 class="section-title" data-i18n="adv_title">Naše výhody</h2>
+    <p class="section-body" data-i18n="adv_text">Poctivost, čerstvost a tradice jsou základem všeho, co děláme. Přesvědčte se sami.</p>
+  </div>
+  <div class="adv-grid">
+    <div class="adv-card reveal" style="transition-delay:0s">
+      <span class="adv-num">01</span>
+      <span class="adv-icon">🌿</span>
+      <h3 data-i18n="adv1_title">100% čerstvost</h3>
+      <p data-i18n="adv1_text">Každý produkt připravujeme denně přímo na prodejně. Díky vlastnímu vozovému parku s chladicími vozy jsou naše lahůdky vždy čerstvé.</p>
+    </div>
+    <div class="adv-card reveal" style="transition-delay:0.1s">
+      <span class="adv-num">02</span>
+      <span class="adv-icon">👨‍👩‍👧</span>
+      <h3 data-i18n="adv2_title">Rodinná firma</h3>
+      <p data-i18n="adv2_text">Jsme rodinný podnik, kde každý zákazník je vítán s velkou péčí. Lidský přístup a osobní zodpovědnost jsou pro nás samozřejmostí.</p>
+    </div>
+    <div class="adv-card reveal" style="transition-delay:0.2s">
+      <span class="adv-num">03</span>
+      <span class="adv-icon">🏆</span>
+      <h3 data-i18n="adv3_title">Tradiční receptury</h3>
+      <p data-i18n="adv3_text">Naše recepty jsou prověřené generacemi. Ctíme českou gastronomii a zároveň nebojíme se inovací a zdravějších variant.</p>
+    </div>
+    <div class="adv-card reveal" style="transition-delay:0.3s">
+      <span class="adv-num">04</span>
+      <span class="adv-icon">🚐</span>
+      <h3 data-i18n="adv4_title">Vlastní rozvoz</h3>
+      <p data-i18n="adv4_text">Naše chladírenská vozidla zajišťují rozvoz lahůdek přímo k vám. Firemní akce, svatby i soukromé oslavy – postaráme se o vás.</p>
+    </div>
+    <div class="adv-card reveal" style="transition-delay:0.4s">
+      <span class="adv-num">05</span>
+      <span class="adv-icon">🎯</span>
+      <h3 data-i18n="adv5_title">Catering na míru</h3>
+      <p data-i18n="adv5_text">Firemní meeting nebo romantická oslava? Připravíme občerstvení přesně podle vašich představ, které okouzlí oči i chuťové pohárky.</p>
+    </div>
+    <div class="adv-card reveal" style="transition-delay:0.5s">
+      <span class="adv-num">06</span>
+      <span class="adv-icon">🎁</span>
+      <h3 data-i18n="adv6_title">Dárkové karty</h3>
+      <p data-i18n="adv6_text">Nevíte co darovat? Dárkové karty Libeřských lahůdek lze nabít od 300 Kč a koupit na každé prodejně. Ideální dárek pro gurmány.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-grid">
+    <div>
+      <span class="section-label reveal" data-i18n="serv_label">Co nabízíme</span>
+      <h2 class="section-title reveal" data-i18n="serv_title">Naše služby</h2>
+      <div class="services-list">
+        <div class="service-item active reveal" onclick="showService(0)" style="transition-delay:0.1s">
+          <h3 data-i18n="s0_title">Catering & pohoštění</h3>
+          <p data-i18n="s0_sub">Firemní akce, večírky, svatby</p>
+        </div>
+        <div class="service-item reveal" onclick="showService(1)" style="transition-delay:0.2s">
+          <h3 data-i18n="s1_title">Rozvoz lahůdek</h3>
+          <p data-i18n="s1_sub">Doručení přímo k vám domů</p>
+        </div>
+        <div class="service-item reveal" onclick="showService(2)" style="transition-delay:0.3s">
+          <h3 data-i18n="s2_title">Produkty na zakázku</h3>
+          <p data-i18n="s2_sub">Individuální sestavy a objednávky</p>
+        </div>
+        <div class="service-item reveal" onclick="showService(3)" style="transition-delay:0.4s">
+          <h3 data-i18n="s3_title">Dárkové balíčky</h3>
+          <p data-i18n="s3_sub">Originální dárky pro blízké</p>
+        </div>
+      </div>
+    </div>
+    <div class="service-visual reveal-right">
+      <div class="service-display" id="serviceDisplay">
+        <div class="service-display-icon" id="sIcon">🎪</div>
+        <h2 id="sTitle" data-i18n="s0_title">Catering & pohoštění</h2>
+        <p id="sDesc" data-i18n="s0_desc">Připravíme dokonalé občerstvení pro vaši firemní akci, narozeninovou oslavu nebo svatební hostinu. Prémiové kanapky, chlebíčky, saláty i dezerty.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ASSORTMENT -->
+<section id="assortment">
+  <div class="assort-header">
+    <span class="section-label reveal" data-i18n="assort_label">Co u nás najdete</span>
+    <h2 class="section-title reveal" data-i18n="assort_title">Náš sortiment</h2>
+    <div class="sep">
+      <div class="sep-line"></div>
+      <span class="sep-icon">✦</span>
+      <div class="sep-line r"></div>
+    </div>
+    <p class="section-body reveal" style="margin:0 auto" data-i18n="assort_text">Od tradičních chlebíčků po moderní kanapky – vše čerstvé, vše s láskou připravené každý den.</p>
+  </div>
+  <div class="assort-grid">
+    <div class="card reveal" style="transition-delay:0s">
+      <div class="card-media">🥪<span class="card-tag" data-i18n="tag_popular">Bestseller</span></div>
+      <div class="card-body">
+        <h3 data-i18n="prod1_name">Chlebíčky</h3>
+        <p data-i18n="prod1_desc">Tradiční české chlebíčky v mnoha variantách – šunkové, sýrové, vejce, hermelín a další klasiky.</p>
+      </div>
+      <div class="card-footer">
+        <span class="card-price" data-i18n="prod1_price">od 35 Kč / ks</span>
+        <span class="card-arrow">→</span>
+      </div>
+    </div>
+    <div class="card reveal" style="transition-delay:0.1s">
+      <div class="card-media">🥗<span class="card-tag" data-i18n="tag_fresh">Čerstvé</span></div>
+      <div class="card-body">
+        <h3 data-i18n="prod2_name">Vážené saláty</h3>
+        <p data-i18n="prod2_desc">Poctivé saláty připravované denně ze čerstvých surovin. Bramborový, vlašský, zeleninový a mnoho dalších.</p>
+      </div>
+      <div class="card-footer">
+        <span class="card-price" data-i18n="prod2_price">od 89 Kč / 100g</span>
+        <span class="card-arrow">→</span>
+      </div>
+    </div>
+    <div class="card reveal" style="transition-delay:0.2s">
+      <div class="card-media">🧆<span class="card-tag" data-i18n="tag_popular">Oblíbené</span></div>
+      <div class="card-body">
+        <h3 data-i18n="prod3_name">Kanapky</h3>
+        <p data-i18n="prod3_desc">Prémiové kanapky s různými náplněmi – losos, šunka, sýry, zelenina. Ideální na firemní akce i soukromé oslavy.</p>
+      </div>
+      <div class="card-footer">
+        <span class="card-price" data-i18n="prod3_price">od 45 Kč / ks</span>
+        <span class="card-arrow">→</span>
+      </div>
+    </div>
+    <div class="card reveal" style="transition-delay:0.3s">
+      <div class="card-media">🥖</div>
+      <div class="card-body">
+        <h3 data-i18n="prod4_name">Plněné bagety</h3>
+        <p data-i18n="prod4_desc">Bohatě plněné bagety – dokonalá svačina na cestách nebo rychlý oběd. Vyberte si z nabídky slaných i zeleninových variant.</p>
+      </div>
+      <div class="card-footer">
+        <span class="card-price" data-i18n="prod4_price">od 65 Kč / ks</span>
+        <span class="card-arrow">→</span>
+      </div>
+    </div>
+    <div class="card reveal" style="transition-delay:0.4s">
+      <div class="card-media">🥐<span class="card-tag" data-i18n="tag_new">Novinka</span></div>
+      <div class="card-body">
+        <h3 data-i18n="prod5_name">Máslové briošky</h3>
+        <p data-i18n="prod5_desc">Jemné máslové briošky s nejrůznějšími náplněmi. Sladké i slané varianty pro každou příležitost.</p>
+      </div>
+      <div class="card-footer">
+        <span class="card-price" data-i18n="prod5_price">od 55 Kč / ks</span>
+        <span class="card-arrow">→</span>
+      </div>
+    </div>
+    <div class="card reveal" style="transition-delay:0.5s">
+      <div class="card-media">🍰</div>
+      <div class="card-body">
+        <h3 data-i18n="prod6_name">Dezerty & koláče</h3>
+        <p data-i18n="prod6_desc">Vyhlášené Libeřské koláče, větrníky a dezerty. Sladká tečka k dokonalé hostině. Ideální na svatby a slavnostní příležitosti.</p>
+      </div>
+      <div class="card-footer">
+        <span class="card-price" data-i18n="prod6_price">od 40 Kč / ks</span>
+        <span class="card-arrow">→</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT / MAP -->
+<section id="contact">
+  <div class="contact-bg"></div>
+  <div class="contact-grid">
+    <div class="contact-info reveal-left">
+      <span class="section-label" data-i18n="contact_label">Navštivte nás</span>
+      <h2 class="section-title" data-i18n="contact_title">Kde nás najdete</h2>
+      <div class="hours-badge">
+        <div class="hours-dot"></div>
+        <span data-i18n="hours_open">Dnes otevřeno: Po–Pá 7:00–19:00</span>
+      </div>
+      <div class="info-items">
+        <div class="info-item">
+          <div class="info-icon">📍</div>
+          <div class="info-text">
+            <strong data-i18n="addr_label">Adresa</strong>
+            <span>Dukelských hrdinů 691/33<br>170 00 Praha 7 – Holešovice</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon">📞</div>
+          <div class="info-text">
+            <strong data-i18n="phone_label">Telefon</strong>
+            <a href="tel:+420739047959">+420 739 047 959</a>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon">✉️</div>
+          <div class="info-text">
+            <strong data-i18n="email_label">E-mail</strong>
+            <a href="mailto:dukelskychhrdinu@liberskelahudky.cz">dukelskychhrdinu@liberskelahudky.cz</a>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon">🕐</div>
+          <div class="info-text">
+            <strong data-i18n="hours_label">Otevírací doba</strong>
+            <span data-i18n="hours_detail">Po–Pá: 7:00–19:00<br>So–Ne: 8:00–18:00</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon">🌐</div>
+          <div class="info-text">
+            <strong>Web</strong>
+            <a href="https://www.liberskelahudky.cz" target="_blank">www.liberskelahudky.cz</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="map-wrap reveal-right">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2559.8!2d14.4497778!3d50.1037326!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b957e2faffedd%3A0x9d9325986f951a14!2zTGliZcWZc2vDqSBsYWjFr2RreSBIb2xlxaFvdmljZQ!5e0!3m2!1scs!2scz!4v1680000000000!5m2!1scs!2scz"
+        allowfullscreen=""
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        title="Libeřské lahůdky Holešovice mapa">
+      </iframe>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Libeřské Lahůdky</div>
+  <p>Dukelských hrdinů 691/33, Praha 7 – Holešovice · <span data-i18n="footer_rights">© 2024 Libeřské lahůdky a.s. Všechna práva vyhrazena.</span></p>
+</footer>
+
+<script>
+// ===== TRANSLATIONS =====
+const translations = {
+  cs: {
+    nav_about:'O nás',nav_adv:'Výhody',nav_serv:'Služby',nav_assort:'Sortiment',nav_contact:'Kontakt',
+    hero_eyebrow:'Tradiční delikatesy od roku 1993',
+    hero_desc:'Poctivé české lahůdky připravované s láskou přímo v Holešovicích. Čerstvost, kvalita a tradice v každém soustu.',
+    hero_btn1:'Prohlédnout sortiment',hero_btn2:'Kde nás najdete',scroll:'Scroll',
+    badge_years:'let tradicí',
+    about_label:'Náš příběh',about_title:'Rodinná firma\ns velkou láskou',
+    about_text:'Jindřiška Šindelářová začínala svůj den výrobou chlebíčků a večer vymýšlela nové recepty. Dnes firma roste pod vedením jejího syna Jiřího a jeho ženy Jitky. Více než 30 let poctivé práce, vlastní výroby a lásky k řemeslu – to jsou Libeřské Lahůdky.',
+    stat1:'let na trhu',stat2:'prodejen v ČR',stat3:'čerstvé denně',
+    adv_label:'Proč my?',adv_title:'Naše výhody',adv_text:'Poctivost, čerstvost a tradice jsou základem všeho, co děláme.',
+    adv1_title:'100% čerstvost',adv1_text:'Každý produkt připravujeme denně přímo na prodejně. Díky vlastnímu vozovému parku jsou naše lahůdky vždy čerstvé.',
+    adv2_title:'Rodinná firma',adv2_text:'Jsme rodinný podnik, kde každý zákazník je vítán s velkou péčí. Lidský přístup a osobní zodpovědnost jsou pro nás samozřejmostí.',
+    adv3_title:'Tradiční receptury',adv3_text:'Naše recepty jsou prověřené generacemi. Ctíme českou gastronomii a zároveň nebojíme se inovací.',
+    adv4_title:'Vlastní rozvoz',adv4_text:'Naše chladírenská vozidla zajišťují rozvoz lahůdek přímo k vám. Firemní akce, svatby i soukromé oslavy.',
+    adv5_title:'Catering na míru',adv5_text:'Firemní meeting nebo romantická oslava? Připravíme občerstvení přesně podle vašich představ.',
+    adv6_title:'Dárkové karty',adv6_text:'Dárkové karty lze nabít od 300 Kč a koupit na každé prodejně. Ideální dárek pro gurmány.',
+    serv_label:'Co nabízíme',serv_title:'Naše služby',
+    s0_title:'Catering & pohoštění',s0_sub:'Firemní akce, večírky, svatby',s0_desc:'Připravíme dokonalé občerstvení pro vaši firemní akci, narozeninovou oslavu nebo svatební hostinu. Prémiové kanapky, chlebíčky, saláty i dezerty.',
+    s1_title:'Rozvoz lahůdek',s1_sub:'Doručení přímo k vám',s1_desc:'Naše chladírenská vozidla doručí čerstvé lahůdky přímo k vám. Objednávky přijímáme telefonicky nebo e-mailem.',
+    s2_title:'Produkty na zakázku',s2_sub:'Individuální sestavy',s2_desc:'Sestavíme přesně takový mix produktů, jaký potřebujete. Množstevní slevy pro firemní odběratele.',
+    s3_title:'Dárkové balíčky',s3_sub:'Originální dárky',s3_desc:'Krásně zabalené dárkové koše s výběrem našich nejlepších lahůdek. Ideální pro obchodní partnery i blízké.',
+    assort_label:'Co u nás najdete',assort_title:'Náš sortiment',assort_text:'Od tradičních chlebíčků po moderní kanapky – vše čerstvé, vše s láskou připravené každý den.',
+    tag_popular:'Bestseller',tag_fresh:'Čerstvé',tag_new:'Novinka',
+    prod1_name:'Chlebíčky',prod1_desc:'Tradiční české chlebíčky v mnoha variantách – šunkové, sýrové, vejce, hermelín a další klasiky.',prod1_price:'od 35 Kč / ks',
+    prod2_name:'Vážené saláty',prod2_desc:'Poctivé saláty připravované denně ze čerstvých surovin. Bramborový, vlašský, zeleninový a mnoho dalších.',prod2_price:'od 89 Kč / 100g',
+    prod3_name:'Kanapky',prod3_desc:'Prémiové kanapky s různými náplněmi – losos, šunka, sýry, zelenina. Ideální na firemní akce.',prod3_price:'od 45 Kč / ks',
+    prod4_name:'Plněné bagety',prod4_desc:'Bohatě plněné bagety – dokonalá svačina na cestách nebo rychlý oběd.',prod4_price:'od 65 Kč / ks',
+    prod5_name:'Máslové briošky',prod5_desc:'Jemné máslové briošky s nejrůznějšími náplněmi. Sladké i slané varianty.',prod5_price:'od 55 Kč / ks',
+    prod6_name:'Dezerty & koláče',prod6_desc:'Vyhlášené Libeřské koláče, větrníky a dezerty. Ideální na svatby a slavnostní příležitosti.',prod6_price:'od 40 Kč / ks',
+    contact_label:'Navštivte nás',contact_title:'Kde nás najdete',
+    hours_open:'Dnes otevřeno: Po–Pá 7:00–19:00',
+    addr_label:'Adresa',phone_label:'Telefon',email_label:'E-mail',hours_label:'Otevírací doba',
+    hours_detail:'Po–Pá: 7:00–19:00\nSo–Ne: 8:00–18:00',
+    footer_rights:'© 2024 Libeřské lahůdky a.s. Všechna práva vyhrazena.'
+  },
+  en: {
+    nav_about:'About',nav_adv:'Advantages',nav_serv:'Services',nav_assort:'Menu',nav_contact:'Contact',
+    hero_eyebrow:'Traditional Czech Delicacies since 1993',
+    hero_desc:'Honest Czech delicacies made with love in Holešovice. Freshness, quality and tradition in every bite.',
+    hero_btn1:'Browse our menu',hero_btn2:'Find us',scroll:'Scroll',
+    badge_years:'years of tradition',
+    about_label:'Our Story',about_title:'A family business\nbuilt with love',
+    about_text:'Jindřiška Šindelářová started her day making open sandwiches and spent her evenings creating new recipes. Today the company is led by her son Jiří and his wife Jitka. Over 30 years of honest craft and passion – that is Libeřské Lahůdky.',
+    stat1:'years in business',stat2:'stores in CZ',stat3:'fresh daily',
+    adv_label:'Why us?',adv_title:'Our advantages',adv_text:'Honesty, freshness and tradition are the foundation of everything we do.',
+    adv1_title:'100% Freshness',adv1_text:'Every product is prepared daily directly in the store. Our refrigerated fleet ensures your delicacies are always fresh.',
+    adv2_title:'Family Business',adv2_text:'We are a family business where every customer is warmly welcomed. Personal approach and accountability come naturally to us.',
+    adv3_title:'Traditional Recipes',adv3_text:'Our recipes are time-tested across generations. We honour Czech gastronomy while embracing healthy innovations.',
+    adv4_title:'Own Delivery',adv4_text:'Our refrigerated vehicles deliver fresh delicacies right to you. Corporate events, weddings and private parties covered.',
+    adv5_title:'Custom Catering',adv5_text:'Corporate meeting or romantic celebration? We will prepare the perfect spread tailored to your needs.',
+    adv6_title:'Gift Cards',adv6_text:'Gift cards available from 300 CZK, purchasable at any store. The perfect gift for food lovers.',
+    serv_label:'What we offer',serv_title:'Our Services',
+    s0_title:'Catering & Events',s0_sub:'Corporate events, parties, weddings',s0_desc:'We prepare perfect catering for your corporate event, birthday celebration or wedding reception. Premium canapés, open sandwiches, salads and desserts.',
+    s1_title:'Delivery Service',s1_sub:'Delivered straight to you',s1_desc:'Our refrigerated vehicles deliver fresh delicacies right to you. Orders accepted by phone or email.',
+    s2_title:'Custom Orders',s2_sub:'Tailored assortments',s2_desc:'We build exactly the mix of products you need. Volume discounts available for business customers.',
+    s3_title:'Gift Hampers',s3_sub:'Original gifts',s3_desc:'Beautifully packaged gift baskets with a selection of our finest delicacies. Perfect for business partners or loved ones.',
+    assort_label:'What we offer',assort_title:'Our assortment',assort_text:'From traditional open sandwiches to modern canapés – everything fresh, everything made with love every day.',
+    tag_popular:'Bestseller',tag_fresh:'Fresh',tag_new:'New',
+    prod1_name:'Open Sandwiches',prod1_desc:'Traditional Czech chlebíčky in many varieties – ham, cheese, egg, hermelín and other classics.',prod1_price:'from 35 CZK / pc',
+    prod2_name:'Weighed Salads',prod2_desc:'Honest salads prepared daily from fresh ingredients. Potato, Waldorf, vegetable and many more.',prod2_price:'from 89 CZK / 100g',
+    prod3_name:'Canapés',prod3_desc:'Premium canapés with various toppings – salmon, ham, cheeses, vegetables. Perfect for corporate events.',prod3_price:'from 45 CZK / pc',
+    prod4_name:'Stuffed Baguettes',prod4_desc:'Generously filled baguettes – the perfect snack on the go or a quick lunch.',prod4_price:'from 65 CZK / pc',
+    prod5_name:'Butter Brioches',prod5_desc:'Delicate butter brioches with various fillings. Sweet and savoury options for every occasion.',prod5_price:'from 55 CZK / pc',
+    prod6_name:'Desserts & Pastries',prod6_desc:'Famous Libeřské pastries, éclairs and desserts. The sweet ending to a perfect feast.',prod6_price:'from 40 CZK / pc',
+    contact_label:'Visit us',contact_title:'Find us',
+    hours_open:'Open today: Mon–Fri 7:00–19:00',
+    addr_label:'Address',phone_label:'Phone',email_label:'Email',hours_label:'Opening hours',
+    hours_detail:'Mon–Fri: 7:00–19:00\nSat–Sun: 8:00–18:00',
+    footer_rights:'© 2024 Libeřské lahůdky a.s. All rights reserved.'
+  },
+  de: {
+    nav_about:'Über uns',nav_adv:'Vorteile',nav_serv:'Leistungen',nav_assort:'Sortiment',nav_contact:'Kontakt',
+    hero_eyebrow:'Traditionelle tschechische Delikatessen seit 1993',
+    hero_desc:'Ehrliche tschechische Delikatessen, mit Liebe in Holešovice zubereitet. Frische, Qualität und Tradition in jedem Bissen.',
+    hero_btn1:'Sortiment ansehen',hero_btn2:'So finden Sie uns',scroll:'Scroll',
+    badge_years:'Jahre Tradition',
+    about_label:'Unsere Geschichte',about_title:'Ein Familienbetrieb\nmit viel Liebe',
+    about_text:'Jindřiška Šindelářová begann ihren Tag mit der Zubereitung von belegten Broten und tüftelte abends an neuen Rezepten. Heute führen ihr Sohn Jiří und seine Frau Jitka das Unternehmen. Über 30 Jahre ehrliche Handwerkskunst – das sind Libeřské Lahůdky.',
+    stat1:'Jahre am Markt',stat2:'Filialen in CZ',stat3:'täglich frisch',
+    adv_label:'Warum wir?',adv_title:'Unsere Vorteile',adv_text:'Ehrlichkeit, Frische und Tradition sind das Fundament von allem, was wir tun.',
+    adv1_title:'100 % Frische',adv1_text:'Jedes Produkt wird täglich direkt im Geschäft zubereitet. Unser Kühlfahrzeugpark garantiert stets frische Delikatessen.',
+    adv2_title:'Familienbetrieb',adv2_text:'Wir sind ein Familienunternehmen, in dem jeder Kunde herzlich willkommen ist. Persönliche Betreuung ist für uns selbstverständlich.',
+    adv3_title:'Traditionelle Rezepte',adv3_text:'Unsere Rezepte sind seit Generationen bewährt. Wir ehren die tschechische Gastronomie und scheuen keine Innovationen.',
+    adv4_title:'Eigene Lieferung',adv4_text:'Unsere Kühlfahrzeuge liefern frische Delikatessen direkt zu Ihnen. Firmenveranstaltungen, Hochzeiten und Privatfeiern.',
+    adv5_title:'Maß-Catering',adv5_text:'Firmenevent oder romantische Feier? Wir bereiten das perfekte Buffet genau nach Ihren Vorstellungen.',
+    adv6_title:'Geschenkkarten',adv6_text:'Geschenkkarten ab 300 CZK erhältlich, in jeder Filiale kaufbar. Das perfekte Geschenk für Feinschmecker.',
+    serv_label:'Was wir anbieten',serv_title:'Unsere Leistungen',
+    s0_title:'Catering & Events',s0_sub:'Firmenevents, Partys, Hochzeiten',s0_desc:'Wir bereiten perfektes Catering für Ihren Firmenevent, Geburtstag oder Hochzeitsempfang. Premium-Canapés, belegte Brote, Salate und Desserts.',
+    s1_title:'Lieferservice',s1_sub:'Lieferung direkt zu Ihnen',s1_desc:'Unsere Kühlfahrzeuge liefern frische Delikatessen direkt zu Ihnen. Bestellungen per Telefon oder E-Mail.',
+    s2_title:'Bestellungen auf Maß',s2_sub:'Individuelle Zusammenstellungen',s2_desc:'Wir stellen genau die Produktmischung zusammen, die Sie benötigen. Mengenrabatte für Geschäftskunden.',
+    s3_title:'Geschenkkörbe',s3_sub:'Originelle Geschenke',s3_desc:'Schön verpackte Geschenkkörbe mit unseren besten Delikatessen. Ideal für Geschäftspartner oder Liebste.',
+    assort_label:'Was Sie finden',assort_title:'Unser Sortiment',assort_text:'Von traditionellen belegten Broten bis zu modernen Canapés – alles frisch, alles täglich mit Liebe zubereitet.',
+    tag_popular:'Bestseller',tag_fresh:'Frisch',tag_new:'Neu',
+    prod1_name:'Belegte Brote',prod1_desc:'Traditionelle tschechische Chlebíčky in vielen Varianten – Schinken, Käse, Ei, Hermelín und weitere Klassiker.',prod1_price:'ab 35 CZK / Stk',
+    prod2_name:'Gewogene Salate',prod2_desc:'Ehrliche Salate täglich aus frischen Zutaten zubereitet. Kartoffel-, Waldorf-, Gemüsesalat und viele mehr.',prod2_price:'ab 89 CZK / 100g',
+    prod3_name:'Canapés',prod3_desc:'Premium-Canapés mit verschiedenen Belägen – Lachs, Schinken, Käse, Gemüse. Ideal für Firmenevents.',prod3_price:'ab 45 CZK / Stk',
+    prod4_name:'Gefüllte Baguettes',prod4_desc:'Reichlich gefüllte Baguettes – der perfekte Snack unterwegs oder ein schnelles Mittagessen.',prod4_price:'ab 65 CZK / Stk',
+    prod5_name:'Butterbrioches',prod5_desc:'Zarte Butterbrioches mit verschiedenen Füllungen. Süße und herzhafte Varianten für jeden Anlass.',prod5_price:'ab 55 CZK / Stk',
+    prod6_name:'Desserts & Gebäck',prod6_desc:'Die berühmten Libeřské Gebäckstücke, Eclairs und Desserts. Die süße Note eines perfekten Festes.',prod6_price:'ab 40 CZK / Stk',
+    contact_label:'Besuchen Sie uns',contact_title:'So finden Sie uns',
+    hours_open:'Heute geöffnet: Mo–Fr 7:00–19:00',
+    addr_label:'Adresse',phone_label:'Telefon',email_label:'E-Mail',hours_label:'Öffnungszeiten',
+    hours_detail:'Mo–Fr: 7:00–19:00\nSa–So: 8:00–18:00',
+    footer_rights:'© 2024 Libeřské lahůdky a.s. Alle Rechte vorbehalten.'
+  },
+  ru: {
+    nav_about:'О нас',nav_adv:'Преимущества',nav_serv:'Услуги',nav_assort:'Ассортимент',nav_contact:'Контакты',
+    hero_eyebrow:'Традиционные деликатесы с 1993 года',
+    hero_desc:'Честные чешские деликатесы, приготовленные с любовью в Голешовице. Свежесть, качество и традиции в каждом кусочке.',
+    hero_btn1:'Посмотреть ассортимент',hero_btn2:'Как нас найти',scroll:'Листать',
+    badge_years:'лет традиций',
+    about_label:'Наша история',about_title:'Семейная компания\nсозданная с любовью',
+    about_text:'Йиндржишка Шинделаржова начинала свой день с приготовления бутербродов и по вечерам придумывала новые рецепты. Сегодня компанией руководит её сын Иржи и его жена Итка. Более 30 лет честного ремесла и любви к делу – это Libeřské Lahůdky.',
+    stat1:'лет на рынке',stat2:'магазинов в ЧР',stat3:'свежее каждый день',
+    adv_label:'Почему мы?',adv_title:'Наши преимущества',adv_text:'Честность, свежесть и традиции – основа всего, что мы делаем.',
+    adv1_title:'100% свежесть',adv1_text:'Каждый продукт готовится ежедневно прямо в магазине. Наш автопарк с рефрижераторами гарантирует свежесть деликатесов.',
+    adv2_title:'Семейная компания',adv2_text:'Мы семейное предприятие, где каждый покупатель встречается с искренней заботой. Личный подход – наш приоритет.',
+    adv3_title:'Традиционные рецепты',adv3_text:'Наши рецепты проверены поколениями. Мы чтим чешскую гастрономию и не боимся современных инноваций.',
+    adv4_title:'Собственная доставка',adv4_text:'Наши рефрижераторные машины доставят свежие деликатесы прямо к вам. Корпоративы, свадьбы, частные мероприятия.',
+    adv5_title:'Кейтеринг на заказ',adv5_text:'Корпоратив или романтическое торжество? Подготовим идеальное угощение именно под ваши пожелания.',
+    adv6_title:'Подарочные карты',adv6_text:'Подарочные карты от 300 CZK доступны в каждом магазине. Идеальный подарок для гурманов.',
+    serv_label:'Что мы предлагаем',serv_title:'Наши услуги',
+    s0_title:'Кейтеринг & мероприятия',s0_sub:'Корпоративы, вечеринки, свадьбы',s0_desc:'Подготовим идеальное угощение для вашего корпоратива, дня рождения или свадебного банкета. Каnapé, бутерброды, салаты и десерты.',
+    s1_title:'Доставка деликатесов',s1_sub:'Прямо к вашей двери',s1_desc:'Наши рефрижераторные автомобили доставят свежие деликатесы к вам. Заказы принимаются по телефону или электронной почте.',
+    s2_title:'Заказы на заказ',s2_sub:'Индивидуальные наборы',s2_desc:'Составим именно тот ассортимент, который вам нужен. Скидки для корпоративных клиентов.',
+    s3_title:'Подарочные корзины',s3_sub:'Оригинальные подарки',s3_desc:'Красиво упакованные подарочные корзины с нашими лучшими деликатесами. Идеально для партнёров и близких.',
+    assort_label:'Что вы найдёте',assort_title:'Наш ассортимент',assort_text:'От традиционных бутербродов до современных канапе – всё свежее, всё приготовленное с любовью каждый день.',
+    tag_popular:'Бестселлер',tag_fresh:'Свежее',tag_new:'Новинка',
+    prod1_name:'Бутерброды (Chlebíčky)',prod1_desc:'Традиционные чешские бутерброды во многих вариантах – ветчина, сыр, яйцо, херминель и другие классики.',prod1_price:'от 35 CZK / шт',
+    prod2_name:'Салаты на вес',prod2_desc:'Домашние салаты, приготовленные ежедневно из свежих продуктов. Картофельный, оливье, овощной и многие другие.',prod2_price:'от 89 CZK / 100г',
+    prod3_name:'Канапе',prod3_desc:'Премиальные канапе с различными начинками – лосось, ветчина, сыр, овощи. Идеально для корпоративных мероприятий.',prod3_price:'от 45 CZK / шт',
+    prod4_name:'Фаршированные багеты',prod4_desc:'Сытные фаршированные багеты – идеальный перекус в дороге или быстрый обед.',prod4_price:'от 65 CZK / шт',
+    prod5_name:'Масляные бриоши',prod5_desc:'Нежные масляные бриоши с разнообразными начинками. Сладкие и солёные варианты на любой случай.',prod5_price:'от 55 CZK / шт',
+    prod6_name:'Десерты & пирожные',prod6_desc:'Знаменитые пирожные Libeřské, эклеры и десерты. Сладкое завершение идеального застолья.',prod6_price:'от 40 CZK / шт',
+    contact_label:'Посетите нас',contact_title:'Как нас найти',
+    hours_open:'Сегодня открыто: Пн–Пт 7:00–19:00',
+    addr_label:'Адрес',phone_label:'Телефон',email_label:'Эл. почта',hours_label:'Часы работы',
+    hours_detail:'Пн–Пт: 7:00–19:00\nСб–Вс: 8:00–18:00',
+    footer_rights:'© 2024 Libeřské lahůdky a.s. Все права защищены.'
+  }
+};
+
+let currentLang = 'cs';
+
+function setLang(lang) {
+  currentLang = lang;
+  const t = translations[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key] !== undefined) el.textContent = t[key];
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent === lang.toUpperCase());
+  });
+  document.documentElement.lang = lang;
+  // Refresh service display
+  showService(currentService);
+}
+
+// ===== LOADER =====
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').style.animation = 'loaderOut 0.8s forwards';
+    setTimeout(() => document.getElementById('loader').style.display = 'none', 800);
+  }, 2600);
+});
+
+// ===== PARTICLES =====
+function createParticles() {
+  const container = document.getElementById('particles');
+  const colors = ['rgba(201,148,58,0.6)','rgba(232,185,106,0.4)','rgba(253,248,240,0.3)'];
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 4 + 1;
+    p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${Math.random()*15+10}s;animation-delay:${Math.random()*10}s`;
+    container.appendChild(p);
+  }
+}
+createParticles();
+
+// ===== SCROLL REVEAL =====
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); }});
+}, {threshold: 0.12});
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el => observer.observe(el));
+
+// ===== NAV SCROLL =====
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ===== MOBILE MENU =====
+function toggleMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+// ===== SERVICE SWITCHER =====
+const serviceData = [
+  {icon:'🎪',titleKey:'s0_title',descKey:'s0_desc'},
+  {icon:'🚐',titleKey:'s1_title',descKey:'s1_desc'},
+  {icon:'📋',titleKey:'s2_title',descKey:'s2_desc'},
+  {icon:'🎁',titleKey:'s3_title',descKey:'s3_desc'},
+];
+let currentService = 0;
+
+function showService(idx) {
+  currentService = idx;
+  const t = translations[currentLang];
+  const s = serviceData[idx];
+  document.getElementById('sIcon').textContent = s.icon;
+  document.getElementById('sTitle').textContent = t[s.titleKey] || '';
+  document.getElementById('sDesc').textContent = t[s.descKey] || '';
+  document.querySelectorAll('.service-item').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+  // Animate display
+  const disp = document.getElementById('serviceDisplay');
+  disp.style.transform = 'scale(0.97)';
+  disp.style.opacity = '0';
+  setTimeout(() => {
+    disp.style.transition = 'all 0.3s ease';
+    disp.style.transform = 'scale(1)';
+    disp.style.opacity = '1';
+  }, 50);
+}
+
+// ===== CURSOR GLOW (desktop only) =====
+if (window.innerWidth > 768) {
+  const glow = document.createElement('div');
+  glow.style.cssText = 'position:fixed;pointer-events:none;z-index:9998;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(201,148,58,0.04),transparent 70%);transform:translate(-50%,-50%);transition:all 0.15s ease;top:-200px;left:-200px';
+  document.body.appendChild(glow);
+  document.addEventListener('mousemove', e => {
+    glow.style.left = e.clientX + 'px';
+    glow.style.top = e.clientY + 'px';
+  });
+}
+</script>
+</body>
+</html>
